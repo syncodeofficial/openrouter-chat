@@ -79,6 +79,11 @@ export async function POST(req: Request) {
       model,
       stream: true,
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+      // Free/quantized models occasionally degrade into repetition loops
+      // (the same token or phrase repeated indefinitely). A frequency
+      // penalty makes that much less likely without affecting normal answers.
+      frequency_penalty: 0.3,
+      presence_penalty: 0.1,
     }),
   });
 

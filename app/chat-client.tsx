@@ -68,10 +68,24 @@ export default function ChatClient({ email, role }: { email: string; role: strin
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let totalChars = 0;
+      const MAX_CHARS = 12000; // safety cutoff for runaway/looping responses
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        if (totalChars > MAX_CHARS) {
+          reader.cancel();
+          setMessages((prev) => {
+            const copy = [...prev];
+            copy[copy.length - 1] = {
+              role: "assistant",
+              content: copy[copy.length - 1].content + "\n\n_[resposta interrompida — parecia estar em loop; tenta outro modelo]_",
+            };
+            return copy;
+          });
+          break;
+        }
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
@@ -85,6 +99,7 @@ export default function ChatClient({ email, role }: { email: string; role: strin
             const json = JSON.parse(data);
             const delta = json.choices?.[0]?.delta?.content;
             if (delta) {
+              totalChars += delta.length;
               setMessages((prev) => {
                 const copy = [...prev];
                 copy[copy.length - 1] = {

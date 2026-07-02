@@ -4,7 +4,10 @@ export const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 
 export const SYSTEM_PROMPT =
   process.env.SYSTEM_PROMPT ??
-  "You are a helpful assistant running inside a private, self-hosted workspace.";
+  "You are a helpful assistant running inside a private, self-hosted workspace. " +
+    "Match your response length and format to the question: short questions get short, " +
+    "plain-prose answers. Only use tables, headers, or extensive structure when the " +
+    "question is genuinely complex or the person asks for that level of detail.";
 
 type ORModel = {
   id: string;
